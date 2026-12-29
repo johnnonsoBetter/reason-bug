@@ -182,7 +182,6 @@ body > dialog button { margin-right: 8px; }
 .qa-export-note{margin-top:8px;color:#748076;font-size:10px;line-height:1.4}
 @media(max-width:600px){.qa-draft-body{padding:14px}.qa-review-footer{padding:11px 14px 13px}.qa-export-actions{gap:5px}.qa-export-actions button{padding:0 8px;font-size:10px}.qa-review-confirm{font-size:11px}}
 
-<<<<<<< HEAD
 /* Tooling workspace polish. Keep the runtime functional, but give its mounted surfaces one visual system. */
 .qa-drawer{width:min(680px,100vw);background:#f8faf7}
 .qa-drawer.is-expanded{width:min(860px,100vw)}
@@ -251,7 +250,6 @@ body > dialog button { margin-right: 8px; }
 @media(max-width:600px){.qa-drawer.is-expanded{width:100vw}.qa-drawer-header{padding-left:14px}.qa-tabs{padding:0 10px}.qa-tab.is-active::after{right:10px;left:10px}.qa-panel-stack>#report-chat-panel{padding:14px 14px 0}.qa-draft-body{padding:16px 14px 20px}.qa-review-footer{padding:12px 14px 14px}.qa-trace-panel{padding:16px 14px}.qa-draft-intro h3,.qa-trace-heading span{font-size:16px}.qa-draft-intro p{font-size:11px}.qa-chat-ready{display:none}}
 @media(max-width:420px){.qa-issue{gap:6px;font-size:11px}.qa-bug-badge{padding-inline:6px}.qa-header-actions{gap:1px}.qa-drawer-capture{max-width:108px;padding-inline:8px}.qa-icon-button{width:32px;height:32px}.qa-draft-state{display:none}.qa-export-actions button{padding-inline:8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.qa-pill,.qa-drawer{transition:none}.qa-pill-dot{animation:none}}
-=======
 /* Multiline assistant composer */
 #agent-app .ns-inputbar{display:block;padding:9px 0 3px}
 #agent-app .ns-inputbar .qa-runtime-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;clip-path:inset(50%)}
@@ -291,10 +289,6 @@ body > dialog button { margin-right: 8px; }
 #drawer-settings .ns-settings-advanced{margin-top:8px;padding-top:8px;border-top:1px solid #e8ece7}
 #drawer-settings .ns-settings-advanced>summary{padding:5px 0;color:#425448;font-size:11px;font-weight:600;cursor:pointer}
 @media(max-width:600px){.qa-settings-popover{top:54px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 66px)}#agent-app .ns-inputbar textarea.qa-chat-composer{min-height:72px}}
-<<<<<<< HEAD
->>>>>>> 243a221 (Refactor code structure for improved readability and maintainability)
-=======
-
 /* Refined inspector typography, form rhythm, and review actions. */
 .qa-drawer,
 .qa-drawer button,
@@ -330,4 +324,3 @@ body > dialog button { margin-right: 8px; }
   .qa-draft-body { padding: 16px 14px 20px; }
   .qa-export-actions button { min-height: 39px; padding-inline: 9px; font-size: 11px; }
 }
->>>>>>> da8a713 (Refactor code structure for improved readability and maintainability)

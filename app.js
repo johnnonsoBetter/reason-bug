@@ -316,21 +316,6 @@ traceFilterButtons.forEach((button) => button.addEventListener("click", () => {
 }));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer(); });
 
-<<<<<<< HEAD
-if (typeof MutationObserver !== "undefined") {
-  const newChatObserver = new MutationObserver(() => {
-    const newChat = $("#ns-newchat");
-    const slot = $("#drawer-newchat-slot");
-    if (newChat && slot && newChat.parentElement !== slot) {
-      newChat.textContent = "New chat";
-      newChat.setAttribute("aria-label", "Start a new chat");
-      slot.append(newChat);
-      newChatObserver.disconnect();
-    }
-  });
-  newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
-}
-=======
 function setChatComposerValue(value) {
   const input = $("#ns-input");
   const composer = $("#agent-app .qa-chat-composer");
@@ -388,18 +373,19 @@ function upgradeChatComposer() {
   return true;
 }
 
-const newChatObserver = new MutationObserver(() => {
-  const newChat = $("#ns-newchat");
-  const slot = $("#drawer-newchat-slot");
-  if (newChat && slot && newChat.parentElement !== slot) {
-    newChat.textContent = "New chat";
-    newChat.setAttribute("aria-label", "Start a new chat");
-    slot.append(newChat);
-  }
-  if (newChat?.parentElement === slot && upgradeChatComposer()) newChatObserver.disconnect();
-});
-newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
->>>>>>> 243a221 (Refactor code structure for improved readability and maintainability)
+if (typeof MutationObserver !== "undefined") {
+  const newChatObserver = new MutationObserver(() => {
+    const newChat = $("#ns-newchat");
+    const slot = $("#drawer-newchat-slot");
+    if (newChat && slot && newChat.parentElement !== slot) {
+      newChat.textContent = "New chat";
+      newChat.setAttribute("aria-label", "Start a new chat");
+      slot.append(newChat);
+    }
+    if (newChat?.parentElement === slot && upgradeChatComposer()) newChatObserver.disconnect();
+  });
+  newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
+}
 
 // --- Report editor ---
 
