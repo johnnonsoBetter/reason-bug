@@ -103,11 +103,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
             </button>
           </div>
-          <div class="qa-settings-popover" id="drawer-settings" hidden>
-            <strong>Workspace settings</strong>
-            <p>Two focused agents · one reviewed report</p>
-            <p id="assistant-status">Connecting the browser runtime… You can still use the demo and report editor if it does not load.</p>
-            <details class="qa-model-settings" id="qa-model-settings"><summary>AI model settings</summary><div data-ns-slot="settings"></div></details>
+          <div class="qa-settings-popover" id="drawer-settings" role="region" aria-label="AI model settings" hidden>
+            <div class="qa-settings-heading"><span class="qa-settings-icon" aria-hidden="true">⌘</span><div><strong>AI model settings</strong><span>Choose a provider and key</span></div><span class="qa-settings-private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Private</span></div>
+            <p id="assistant-status" class="qa-settings-status" role="status">Connecting the browser runtime… You can still use the demo and report editor if it does not load.</p>
+            <details class="qa-model-settings" id="qa-model-settings" open><div data-ns-slot="settings"></div></details>
           </div>
         </header>
         <h2 id="assistant-heading" class="sr-only">Build the report</h2>
