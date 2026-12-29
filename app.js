@@ -84,8 +84,20 @@ function setStrength(id, ok) {
 
 function syncFields() {
   for (const field of EDITABLE_FIELDS) {
-    const el = $(`#report-${field}`);
-    if (el && document.activeElement !== el) el.value = report.fields[field];
+    const el = document.querySelector("[id='report-" + field + "']");
+    if (!el || document.activeElement === el) continue;
+    const value = report.fields[field];
+    if (el instanceof HTMLSelectElement) {
+      el.querySelector("option[data-custom-value]")?.remove();
+      if (value && ![...el.options].some((option) => option.value === value)) {
+        const custom = document.createElement("option");
+        custom.value = value;
+        custom.textContent = "Current draft · " + value;
+        custom.dataset.customValue = "true";
+        el.append(custom);
+      }
+    }
+    el.value = value;
   }
 }
 
@@ -95,11 +107,12 @@ function refreshMeta() {
   setStrength("steps", strength.steps);
   setStrength("expected", strength.expected);
   setStrength("impact", strength.impact);
+  const checks = [strength.steps, strength.expected, strength.impact].filter(Boolean).length;
+  $("#evidence-check-count").textContent = checks + "/3 evidence checks";
   $("#copy-report").disabled = !report.reviewed || !hasContent;
   $("#download-report").disabled = !report.reviewed || !hasContent;
   $("#download-json").disabled = !report.reviewed || !hasContent;
-  $("#draft-status").textContent = hasContent ? "Draft · review" : "Not started";
-  $("#draft-status").classList.toggle("has-draft", hasContent);
+  refreshPill();
 }
 
 function renderDrawerTrace() {
@@ -313,14 +326,15 @@ newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
 for (const field of EDITABLE_FIELDS) {
   const el = $(`#report-${field}`);
   if (!el) continue;
-  el.addEventListener("input", () => {
+  const updateField = () => {
     report.fields[field] = el.value;
     report.sources[field] = "visitor";
     report.reviewed = false;
     report.version += 1;
     $("#review-confirm").checked = false;
     refreshMeta();
-  });
+  };
+  el.addEventListener(el instanceof HTMLSelectElement ? "change" : "input", updateField);
 }
 
 $("#review-confirm").addEventListener("change", (event) => {
