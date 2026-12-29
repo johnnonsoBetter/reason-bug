@@ -290,6 +290,7 @@ body > dialog button { margin-right: 8px; }
 #drawer-settings .ns-settings-advanced>summary{padding:5px 0;color:#425448;font-size:11px;font-weight:600;cursor:pointer}
 @media(max-width:600px){.qa-settings-popover{top:54px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 66px)}#agent-app .ns-inputbar textarea.qa-chat-composer{min-height:72px}}
 /* Refined inspector typography, form rhythm, and review actions. */
+.qa-pill { right: auto; left: 20px; bottom: 20px; }
 .qa-drawer,
 .qa-drawer button,
 .qa-drawer input,
@@ -321,6 +322,7 @@ body > dialog button { margin-right: 8px; }
 .qa-export-secondary:hover:not(:disabled) { border-color: #719276; background: #edf4e9; color: #183e28; }
 .qa-export-secondary:disabled { border-color: #dce3da; background: #fafbf9; color: #7c887f; }
 @media(max-width:600px) {
+  .qa-pill { left: 12px; bottom: 12px; }
   .qa-draft-body { padding: 16px 14px 20px; }
   .qa-export-actions button { min-height: 39px; padding-inline: 9px; font-size: 11px; }
 }
