@@ -59,42 +59,6 @@ function renderTotals() {
   $("#total").textContent = money(totals.total);
 }
 
-function renderTrace() {
-  const summary = recorder.getSummary();
-  const timeline = recorder.getTimeline(30);
-  $("#event-count").textContent = String(summary.eventCount).padStart(2, "0");
-  $("#evidence-count").textContent = `${summary.eventCount} event${summary.eventCount === 1 ? "" : "s"}`;
-  $("#evidence-summary").textContent = timeline.length
-    ? timeline.map((entry) => `${entry.timestamp.slice(11, 19)}Z · ${entry.step}`).join("\n")
-    : "No trace attached yet. Start capture and reproduce the seeded bug.";
-  const list = $("#event-list");
-  list.replaceChildren();
-  if (!timeline.length) {
-    const empty = document.createElement("li");
-    empty.className = "empty-event";
-    empty.textContent = "Start a capture, then apply the code.";
-    list.append(empty);
-    return;
-  }
-  for (const entry of timeline.slice(-5).reverse()) {
-    const item = document.createElement("li");
-    const dot = document.createElement("span");
-    dot.className = "event-dot";
-    const body = document.createElement("span");
-    body.className = "event-body";
-    const name = document.createElement("strong");
-    name.textContent = entry.action;
-    const context = document.createElement("span");
-    context.textContent = entry.target;
-    const time = document.createElement("time");
-    time.dateTime = entry.timestamp;
-    time.textContent = entry.timestamp.slice(11, 19) + "Z";
-    body.append(name, context);
-    item.append(dot, body, time);
-    list.append(item);
-  }
-}
-
 function renderMasking() {
   const masking = recorder.getSummary().masking;
   const parts = [];
@@ -138,11 +102,61 @@ function refreshMeta() {
   $("#draft-status").classList.toggle("has-draft", hasContent);
 }
 
+function renderDrawerTrace() {
+  const list = $("#drawer-event-list");
+  if (!list) return;
+  const filter = document.querySelector("[data-trace-filter].is-active")?.dataset.traceFilter || "All";
+  const events = recorder.getTimeline(30);
+  const matches = events.filter((entry) => {
+    if (filter === "All") return true;
+    if (filter === "Clicks") return /click|promo\.|checkout\./i.test(entry.action);
+    if (filter === "Network") return /network|fetch/i.test(entry.action);
+    return /snapshot|state/i.test(entry.action);
+  });
+  list.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-event";
+    empty.textContent = events.length ? `No ${filter.toLowerCase()} events in this capture.` : "Start a capture to see the trace.";
+    list.append(empty);
+    return;
+  }
+  for (const entry of matches.slice().reverse()) {
+    const item = document.createElement("li");
+    const dot = document.createElement("span"); dot.className = "event-dot";
+    const body = document.createElement("span"); body.className = "event-body";
+    const name = document.createElement("strong"); name.textContent = `${String(entry.number).padStart(2, "0")} · ${entry.action}`;
+    const context = document.createElement("span"); context.textContent = entry.step;
+    const time = document.createElement("time"); time.dateTime = entry.timestamp; time.textContent = entry.timestamp.slice(11, 19) + "Z";
+    body.append(name, context); item.append(dot, body, time); list.append(item);
+  }
+}
+
+function refreshPill() {
+  const pill = $("#qa-pill");
+  const summary = recorder.getSummary();
+  const recording = summary.state === "capturing";
+  const ready = summary.captured && !recording;
+  pill.classList.toggle("is-recording", recording);
+  $("#pill-capture-label").textContent = recording
+    ? `■ ${$("#session-clock").textContent} · ${summary.eventCount}`
+    : ready ? "Start new capture" : "Start capture";
+  $("#pill-capture-count").textContent = ready ? ` · ${summary.eventCount}` : "";
+  $("#drawer-capture-control").textContent = recording
+    ? `■ ${$("#session-clock").textContent} · ${summary.eventCount}`
+    : ready ? `${summary.eventCount} captured` : "Start";
+  $("#tab-event-count").textContent = String(summary.eventCount);
+  $("#drawer-evidence-count").textContent = `${summary.eventCount} event${summary.eventCount === 1 ? "" : "s"}`;
+  const status = report.fields.title.trim() ? "Draft · review" : ready ? "Captured · ready" : recording ? "Recording" : "Not started";
+  $("#drawer-status").textContent = status;
+  renderDrawerTrace();
+}
+
 function refresh() {
-  renderTrace();
   renderMasking();
   syncFields();
   refreshMeta();
+  refreshPill();
 }
 
 function startClock() {
@@ -154,6 +168,7 @@ function startClock() {
     }
     const seconds = Math.floor((Date.now() - recorder.startedAt) / 1000);
     $("#session-clock").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    refreshPill();
   }, 1000);
 }
 
@@ -172,26 +187,22 @@ function downloadBlob(filename, text, type) {
 
 // --- Demo actions ---
 
-$("#capture-toggle").addEventListener("click", () => {
+function toggleCapture() {
   if (recorder.isCapturing) {
     recorder.stop();
-    $("#capture-state").textContent = "Captured";
-    $("#capture-state").classList.remove("is-recording");
-    $("#capture-button-label").textContent = "Start new capture";
-    $("#capture-toggle").classList.remove("is-recording");
     clearInterval(clockTimer);
-    $("#session-clock").textContent = "—";
+    $("#session-clock").textContent = "00:00";
   } else {
     recorder.start();
     recorder.snapshot("initial", demoState());
-    $("#capture-state").textContent = "Recording";
-    $("#capture-state").classList.add("is-recording");
-    $("#capture-button-label").textContent = "Stop capture";
-    $("#capture-toggle").classList.add("is-recording");
+    $("#session-clock").textContent = "00:00";
     startClock();
   }
   refresh();
-});
+}
+
+$("#pill-capture").addEventListener("click", toggleCapture);
+$("#drawer-capture-control").addEventListener("click", toggleCapture);
 
 $("#promo-code").addEventListener("input", (event) => {
   recorder.record("input", "promo code", recorder.maskInput("text", event.currentTarget.value));
@@ -226,18 +237,76 @@ $("#checkout").addEventListener("click", () => {
   refresh();
 });
 
-$("#report-bug").addEventListener("click", () => {
-  const section = document.querySelector("#assistant");
-  if (section && typeof section.scrollIntoView === "function") {
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  const input = document.querySelector("#ns-input");
-  if (input) {
+
+
+// --- Persistent report inspector ---
+const drawer = $("#assistant");
+const backdrop = $("#qa-backdrop");
+function openDrawer(tab = "chat") {
+  drawer.classList.add("is-open");
+  $("#qa-pill").classList.add("drawer-open");
+  drawer.setAttribute("aria-hidden", "false");
+  backdrop.hidden = false;
+  $("#qa-pill").setAttribute("aria-expanded", "true");
+  $("#pill-inspector").setAttribute("aria-expanded", "true");
+  selectDrawerTab(tab);
+}
+function closeDrawer() {
+  drawer.classList.remove("is-open", "is-expanded");
+  $("#qa-pill").classList.remove("drawer-open");
+  drawer.setAttribute("aria-hidden", "true");
+  backdrop.hidden = true;
+  $("#qa-pill").setAttribute("aria-expanded", "false");
+  $("#pill-inspector").setAttribute("aria-expanded", "false");
+  $("#drawer-settings").hidden = true;
+  $("#drawer-settings-toggle").setAttribute("aria-expanded", "false");
+}
+function selectDrawerTab(tab) {
+  document.querySelectorAll("[data-qa-tab]").forEach((button) => {
+    const active = button.dataset.qaTab === tab;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".qa-panel[role=tabpanel]").forEach((panel) => {
+    const active = panel.id === `report-${tab}-panel`;
+    panel.hidden = !active;
+    panel.classList.toggle("is-active", active);
+  });
+}
+
+$("#pill-inspector").addEventListener("click", () => {
+  openDrawer("chat");
+  const input = $("#ns-input");
+  if (input && recorder.getSummary().captured) {
     input.value = reportPrompt();
-    input.focus();
     input.placeholder = "Edit if you like, then press Send";
   }
 });
+$("#drawer-close").addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+document.querySelectorAll("[data-qa-tab]").forEach((button) => button.addEventListener("click", () => selectDrawerTab(button.dataset.qaTab)));
+$("#drawer-settings-toggle").addEventListener("click", (event) => {
+  const popover = $("#drawer-settings"); popover.hidden = !popover.hidden;
+  event.currentTarget.setAttribute("aria-expanded", String(!popover.hidden));
+});
+$("#drawer-expand").addEventListener("click", () => drawer.classList.toggle("is-expanded"));
+document.querySelectorAll("[data-trace-filter]").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll("[data-trace-filter]").forEach((item) => item.classList.toggle("is-active", item === button));
+  renderDrawerTrace();
+}));
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer(); });
+
+const newChatObserver = new MutationObserver(() => {
+  const newChat = $("#ns-newchat");
+  const slot = $("#drawer-newchat-slot");
+  if (newChat && slot && newChat.parentElement !== slot) {
+    newChat.textContent = "New chat";
+    newChat.setAttribute("aria-label", "Start a new chat");
+    slot.append(newChat);
+    newChatObserver.disconnect();
+  }
+});
+newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
 
 // --- Report editor ---
 
