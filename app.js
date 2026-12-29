@@ -277,6 +277,7 @@ function closeDrawer() {
   $("#pill-inspector").setAttribute("aria-expanded", "false");
   $("#drawer-settings").hidden = true;
   $("#drawer-settings-toggle").setAttribute("aria-expanded", "false");
+  $("#drawer-settings-toggle").setAttribute("aria-label", "Open AI model settings");
 }
 function selectDrawerTab(tab) {
   drawerTabs.forEach((button) => {
@@ -295,7 +296,7 @@ $("#pill-inspector").addEventListener("click", () => {
   openDrawer("chat");
   const input = $("#ns-input");
   if (input && recorder.getSummary().captured) {
-    input.value = reportPrompt();
+    setChatComposerValue(reportPrompt());
     input.placeholder = "Edit if you like, then press Send";
   }
 });
@@ -305,6 +306,7 @@ drawerTabs.forEach((button) => button.addEventListener("click", () => selectDraw
 $("#drawer-settings-toggle").addEventListener("click", (event) => {
   const popover = $("#drawer-settings"); popover.hidden = !popover.hidden;
   event.currentTarget.setAttribute("aria-expanded", String(!popover.hidden));
+  event.currentTarget.setAttribute("aria-label", popover.hidden ? "Open AI model settings" : "Close AI model settings");
 });
 $("#drawer-expand").addEventListener("click", () => drawer.classList.toggle("is-expanded"));
 traceFilterButtons.forEach((button) => button.addEventListener("click", () => {
@@ -314,6 +316,7 @@ traceFilterButtons.forEach((button) => button.addEventListener("click", () => {
 }));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer(); });
 
+<<<<<<< HEAD
 if (typeof MutationObserver !== "undefined") {
   const newChatObserver = new MutationObserver(() => {
     const newChat = $("#ns-newchat");
@@ -327,6 +330,76 @@ if (typeof MutationObserver !== "undefined") {
   });
   newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
 }
+=======
+function setChatComposerValue(value) {
+  const input = $("#ns-input");
+  const composer = $("#agent-app .qa-chat-composer");
+  if (input) {
+    input.value = value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if (composer) composer.value = value;
+}
+
+function upgradeChatComposer() {
+  const input = $("#ns-input");
+  const inputBar = input?.closest(".ns-inputbar");
+  if (!input || !inputBar) return false;
+  if (inputBar.querySelector(".qa-chat-composer")) return true;
+
+  const composer = document.createElement("textarea");
+  composer.className = "ns-input qa-chat-composer";
+  composer.rows = 2;
+  composer.placeholder = input.placeholder || "Write a message…";
+  composer.setAttribute("aria-label", "Message the report assistant");
+  composer.setAttribute("aria-describedby", "qa-composer-hint");
+  composer.value = input.value;
+  input.classList.add("qa-runtime-input");
+  input.tabIndex = -1;
+  input.setAttribute("aria-hidden", "true");
+  input.before(composer);
+
+  composer.addEventListener("input", () => {
+    input.value = composer.value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  composer.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    $("#ns-send")?.click();
+  });
+  input.addEventListener("focus", () => composer.focus());
+  inputBar.querySelector("#ns-send")?.addEventListener("click", () => {
+    window.setTimeout(() => {
+      if (!input.value) composer.value = "";
+      else composer.value = input.value;
+    }, 0);
+  });
+  $("#ns-newchat")?.addEventListener("click", () => {
+    composer.value = "";
+    input.value = "";
+  });
+  const syncRuntimeState = () => {
+    composer.disabled = input.disabled;
+    composer.placeholder = input.placeholder || "Write a message…";
+  };
+  syncRuntimeState();
+  new MutationObserver(syncRuntimeState).observe(input, { attributes: true, attributeFilter: ["disabled", "placeholder"] });
+  return true;
+}
+
+const newChatObserver = new MutationObserver(() => {
+  const newChat = $("#ns-newchat");
+  const slot = $("#drawer-newchat-slot");
+  if (newChat && slot && newChat.parentElement !== slot) {
+    newChat.textContent = "New chat";
+    newChat.setAttribute("aria-label", "Start a new chat");
+    slot.append(newChat);
+  }
+  if (newChat?.parentElement === slot && upgradeChatComposer()) newChatObserver.disconnect();
+});
+newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
+>>>>>>> 243a221 (Refactor code structure for improved readability and maintainability)
 
 // --- Report editor ---
 
