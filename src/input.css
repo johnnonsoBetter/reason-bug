@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #16211b;
+  --color-muted: #5f6b63;
+  --color-canvas: #f5f6f2;
+  --color-surface: #ffffff;
+  --color-primary: #1f4d33;
+  --color-primary-hover: #173a27;
+  --color-accent: #2f7d4f;
+  --color-line: #e6e9e4;
+  --color-line-strong: #d5dbd3;
+  --color-danger: #b3402f;
+  --color-danger-bg: #fdf0ee;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* -------------------------------------------------------------
+   Runtime theming. The chat/agents/settings are rendered by the
+   vendor runtime; these overrides only restyle them.
+   ------------------------------------------------------------- */
+#agent-app {
+  --ns-font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #16211b;
+  --ns-primary: #1f4d33;
+  --ns-accent: #2f7d4f;
+  --ns-border: #d5dbd3;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f2f5ef;
+  --ns-muted: #5f6b63;
+}
+
+/* Agents as a compact horizontal strip above the full-width chat. */
+#agent-app [data-ns-slot="agents"] { margin-top: 10px; }
+#agent-app .ns-agents {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  border: 1px solid #d5dbd3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+#agent-app .ns-agents h3 { margin: 0 4px 0 0; font-size: 12px; font-weight: 500; color: #5f6b63; }
+#agent-app .ns-agents .ns-anode { padding: 5px 10px; }
+#agent-app .ns-agents .ns-anode .ns-aname { font-size: 13px; }
+#agent-app .ns-agents .ns-anode .ns-arole,
+#agent-app .ns-agents .ns-anode .ns-aaddr { display: none; }
+
+#agent-app [data-ns-slot="chat"] { height: 620px; }
+#agent-app .ns-chat { background: #ffffff; }
+#agent-app .ns-inputbar { flex-wrap: nowrap; }
+#agent-app #ns-newchat { font-size: 12px; }
+#agent-app button { margin: 0; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { font-size: 13px; flex-wrap: wrap; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+
+/* Confirmation dialog (site.js). */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review {
+  max-width: 640px; width: 85%; max-height: 85vh; overflow: auto;
+  border: 1px solid #d5dbd3; border-radius: 12px; padding: 24px;
+  font-size: 16px; background: #ffffff;
+}
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
+
+/* -------------------------------------------------------------
+   JS-toggled states and dynamically-created elements (app.js)
+   ------------------------------------------------------------- */
+.promo-status.is-applied { color: #2f7d4f; font-weight: 500; }
+#capture-state.is-recording { color: #b3402f; border-color: #ecc7c2; background: #fdf0ee; }
+#capture-toggle.is-recording { color: #b3402f; border-color: #ecc7c2; background: #fdf0ee; }
+#capture-toggle.is-recording .record-icon { background-color: #b3402f; }
+#draft-status.has-draft { color: #2f7d4f; background: #f0f7ec; border-color: #d6e6cd; }
+.copy-status { display: none; }
+.copy-status.visible { display: block; }
+#strength-steps.ok, #strength-expected.ok, #strength-impact.ok { color: #2f7d4f; }
+
+.event-list { list-style: none; margin: 0; padding: 0; min-height: 96px; }
+.event-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e6e9e4; }
+.event-list li:last-child { border-bottom: 0; }
+.event-list .empty-event { border: 0; padding-top: 16px; font-size: 13px; color: #5f6b63; }
+.event-dot { width: 7px; height: 7px; background: #2f7d4f; border-radius: 50%; flex: none; }
+.event-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.event-body strong { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #26372b; }
+.event-body span { font-size: 12px; color: #5f6b63; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-list time { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #96a09a; }

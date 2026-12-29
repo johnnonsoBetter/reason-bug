@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "catch_the_bug",
+      "front_man": "report_assistant",
+      "aliases": [
+        "catch_the_bug",
+        "report_assistant",
+        "bug-report"
+      ],
+      "url": "catch_the_bug"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

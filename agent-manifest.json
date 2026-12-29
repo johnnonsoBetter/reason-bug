@@ -1,0 +1,85 @@
+{
+  "brand": "Catch the Bug",
+  "networks": [
+    {
+      "name": "catch_the_bug",
+      "front_man": "report_assistant",
+      "hocon": "./catch_the_bug.network.json",
+      "description": "Reproduce a seeded bug in the demo app, capture the evidence, and build a report you review before exporting.",
+      "tags": [
+        "bug-report",
+        "agentic-website",
+        "browser-runtime"
+      ],
+      "sample_queries": [
+        "What does this capture show?",
+        "Help me report the checkout total bug",
+        "What's still missing from my report?",
+        "Replay my session for me"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.deepseek.com",
+    "mock": false,
+    "byok_router": "https://api.deepseek.com"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This network does not call other networks. Inbound calls get a text-only description of what this site offers and a handoff to its page; no capture, chat, key or page state is shared with callers."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "catch_the_bug",
+    "front_man": "report_assistant",
+    "available": false,
+    "reason": "Static browser network; no hosted MCP endpoint."
+  },
+  "theme": {
+    "primary": "#1b3829"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "catch_the_bug",
+        "front_man": "report_assistant",
+        "aliases": [
+          "catch_the_bug",
+          "report_assistant",
+          "bug-report"
+        ],
+        "url": "catch_the_bug"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_capture_summary",
+      "get_timeline",
+      "get_events",
+      "get_errors",
+      "get_network_failures",
+      "get_env",
+      "get_gaps",
+      "update_report"
+    ]
+  }
+}

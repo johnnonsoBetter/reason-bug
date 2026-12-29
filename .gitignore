@@ -1,0 +1,7 @@
+# Local dev tooling (the vendored agentic-web clone); not part of the deployed site.
+.agentic-web/
+.DS_Store
+node_modules/
+
+# Local Netlify folder
+.netlify

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "catch_the_bug",
+  "front_man": "report_assistant",
+  "available": false,
+  "reason": "Static browser network; no hosted MCP endpoint."
+}

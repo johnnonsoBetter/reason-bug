@@ -1,0 +1,293 @@
+// app.js — the demo staging app, wired to the shared recorder and report page object.
+// Buttons and the agents (through site-actions.js) call the same page object. Loaded as
+// a module by index.html, so it is deferred and the DOM is ready.
+
+import { recorder } from "./recorder.js";
+import { report, EDITABLE_FIELDS } from "./report.js";
+
+const $ = (selector) => document.querySelector(selector);
+const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+const ITEMS = [
+  { id: "notebook", name: "Field notebook", detail: "Stone · A5 / 2 pcs", unitCents: 2400, qty: 1 },
+  { id: "pen", name: "Utility pen", detail: "Graphite · 1 pc", unitCents: 1800, qty: 1 },
+];
+
+const appState = { promoApplied: false };
+const SHIPPING_CENTS = 600;
+const DISCOUNT_RATE = 0.1;
+
+let clockTimer = null;
+
+function demoTotals() {
+  const subtotal = ITEMS.reduce((sum, item) => sum + item.unitCents * item.qty, 0);
+  const discount = appState.promoApplied ? Math.round(subtotal * DISCOUNT_RATE) : 0;
+  const shipping = SHIPPING_CENTS;
+  // Seeded defect: once the promo applies, shipping is counted twice — once in the base
+  // expression and again below. It is silent (no console error), so the agent must ask
+  // what total the visitor expected.
+  const total = appState.promoApplied ? subtotal - discount + shipping + shipping : subtotal + shipping;
+  return { subtotal, discount, shipping, total };
+}
+
+function demoState() {
+  const totals = demoTotals();
+  return {
+    subtotal: money(totals.subtotal),
+    discount: money(totals.discount),
+    shipping: money(totals.shipping),
+    total: money(totals.total),
+    promoApplied: appState.promoApplied,
+  };
+}
+
+function reportPrompt() {
+  const summary = recorder.getSummary();
+  if (!summary.captured || summary.eventCount === 0) {
+    return "I found a bug in the demo checkout. Please help me write a report for it.";
+  }
+  const totals = demoTotals();
+  const wrongTotal = appState.promoApplied ? ` The total showed ${money(totals.total)} after I applied SAVE10, which looked wrong.` : "";
+  return `I just reproduced the checkout bug and captured ${summary.eventCount} events.${wrongTotal} Please look at the evidence and help me write a clear report.`;
+}
+
+function renderTotals() {
+  const totals = demoTotals();
+  $("#subtotal").textContent = money(totals.subtotal);
+  $("#discount").textContent = `−${money(totals.discount)}`;
+  $("#shipping").textContent = money(totals.shipping);
+  $("#total").textContent = money(totals.total);
+}
+
+function renderTrace() {
+  const summary = recorder.getSummary();
+  const timeline = recorder.getTimeline(30);
+  $("#event-count").textContent = String(summary.eventCount).padStart(2, "0");
+  $("#evidence-count").textContent = `${summary.eventCount} event${summary.eventCount === 1 ? "" : "s"}`;
+  $("#evidence-summary").textContent = timeline.length
+    ? timeline.map((entry) => `${entry.timestamp.slice(11, 19)}Z · ${entry.step}`).join("\n")
+    : "No trace attached yet. Start capture and reproduce the seeded bug.";
+  const list = $("#event-list");
+  list.replaceChildren();
+  if (!timeline.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-event";
+    empty.textContent = "Start a capture, then apply the code.";
+    list.append(empty);
+    return;
+  }
+  for (const entry of timeline.slice(-5).reverse()) {
+    const item = document.createElement("li");
+    const dot = document.createElement("span");
+    dot.className = "event-dot";
+    const body = document.createElement("span");
+    body.className = "event-body";
+    const name = document.createElement("strong");
+    name.textContent = entry.action;
+    const context = document.createElement("span");
+    context.textContent = entry.target;
+    const time = document.createElement("time");
+    time.dateTime = entry.timestamp;
+    time.textContent = entry.timestamp.slice(11, 19) + "Z";
+    body.append(name, context);
+    item.append(dot, body, time);
+    list.append(item);
+  }
+}
+
+function renderMasking() {
+  const masking = recorder.getSummary().masking;
+  const parts = [];
+  const byType = Object.entries(masking.byType || {});
+  if (masking.inputsMasked) {
+    const typed = byType.length ? ` (${byType.map(([type, count]) => `${type} ×${count}`).join(", ")})` : "";
+    parts.push(`${masking.inputsMasked} input value(s) masked${typed}`);
+  }
+  if (masking.passwordFields) parts.push(`${masking.passwordFields} password field(s) dropped`);
+  if (masking.tokensDropped) parts.push(`${masking.tokensDropped} token(s) dropped`);
+  const note = $("#masked-note");
+  const noteText = $("#masked-note-text");
+  note.hidden = parts.length === 0;
+  if (noteText) noteText.textContent = parts.length ? `Masked during capture — ${parts.join(" · ")}.` : "";
+}
+
+function setStrength(id, ok) {
+  const el = $(`#strength-${id}`);
+  if (!el) return;
+  el.textContent = ok ? "✓" : "—";
+  el.classList.toggle("ok", ok);
+}
+
+function syncFields() {
+  for (const field of EDITABLE_FIELDS) {
+    const el = $(`#report-${field}`);
+    if (el && document.activeElement !== el) el.value = report.fields[field];
+  }
+}
+
+function refreshMeta() {
+  const hasContent = EDITABLE_FIELDS.some((field) => report.fields[field].trim());
+  const strength = report.strength();
+  setStrength("steps", strength.steps);
+  setStrength("expected", strength.expected);
+  setStrength("impact", strength.impact);
+  $("#copy-report").disabled = !report.reviewed || !hasContent;
+  $("#download-report").disabled = !report.reviewed || !hasContent;
+  $("#download-json").disabled = !report.reviewed || !hasContent;
+  $("#draft-status").textContent = hasContent ? "Draft · review" : "Not started";
+  $("#draft-status").classList.toggle("has-draft", hasContent);
+}
+
+function refresh() {
+  renderTrace();
+  renderMasking();
+  syncFields();
+  refreshMeta();
+}
+
+function startClock() {
+  clearInterval(clockTimer);
+  clockTimer = setInterval(() => {
+    if (!recorder.isCapturing) {
+      clearInterval(clockTimer);
+      return;
+    }
+    const seconds = Math.floor((Date.now() - recorder.startedAt) / 1000);
+    $("#session-clock").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  }, 1000);
+}
+
+function downloadBlob(filename, text, type) {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  const status = $("#copy-status");
+  status.textContent = `Report exported as ${filename.split(".").pop().toUpperCase()}.`;
+  status.classList.add("visible");
+}
+
+// --- Demo actions ---
+
+$("#capture-toggle").addEventListener("click", () => {
+  if (recorder.isCapturing) {
+    recorder.stop();
+    $("#capture-state").textContent = "Captured";
+    $("#capture-state").classList.remove("is-recording");
+    $("#capture-button-label").textContent = "Start new capture";
+    $("#capture-toggle").classList.remove("is-recording");
+    clearInterval(clockTimer);
+    $("#session-clock").textContent = "—";
+  } else {
+    recorder.start();
+    recorder.snapshot("initial", demoState());
+    $("#capture-state").textContent = "Recording";
+    $("#capture-state").classList.add("is-recording");
+    $("#capture-button-label").textContent = "Stop capture";
+    $("#capture-toggle").classList.add("is-recording");
+    startClock();
+  }
+  refresh();
+});
+
+$("#promo-code").addEventListener("input", (event) => {
+  recorder.record("input", "promo code", recorder.maskInput("text", event.currentTarget.value));
+});
+
+$("#apply-promo").addEventListener("click", () => {
+  const code = $("#promo-code").value.trim();
+  recorder.record("click", "Apply code button");
+  if (!code || code.toUpperCase() !== "SAVE10") {
+    appState.promoApplied = false;
+    renderTotals();
+    $("#promo-status").textContent = !code ? "Enter a promo code first." : `“${code}” isn't a valid code.`;
+    $("#promo-status").classList.remove("is-applied");
+    recorder.record("promo.rejected", "promo code", { result: !code ? "no code entered" : `unknown code: ${code}` });
+    refresh();
+    return;
+  }
+  appState.promoApplied = true;
+  renderTotals();
+  $("#promo-status").textContent = "Code applied · 10% off your items";
+  $("#promo-status").classList.add("is-applied");
+  recorder.record("promo.applied", "promo code", { result: "SAVE10 accepted; total shows $49.80" });
+  recorder.snapshot("after coupon", demoState());
+  refresh();
+});
+
+$("#checkout").addEventListener("click", () => {
+  recorder.record("click", "Continue to checkout");
+  recorder.record("checkout.opened", "checkout", { result: "demo checkout opened" });
+  recorder.snapshot("checkout", demoState());
+  recorder.record("checkout.blocked", "checkout", { result: "demo boundary" });
+  refresh();
+});
+
+$("#report-bug").addEventListener("click", () => {
+  const section = document.querySelector("#assistant");
+  if (section && typeof section.scrollIntoView === "function") {
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const input = document.querySelector("#ns-input");
+  if (input) {
+    input.value = reportPrompt();
+    input.focus();
+    input.placeholder = "Edit if you like, then press Send";
+  }
+});
+
+// --- Report editor ---
+
+for (const field of EDITABLE_FIELDS) {
+  const el = $(`#report-${field}`);
+  if (!el) continue;
+  el.addEventListener("input", () => {
+    report.fields[field] = el.value;
+    report.sources[field] = "visitor";
+    report.reviewed = false;
+    report.version += 1;
+    $("#review-confirm").checked = false;
+    refreshMeta();
+  });
+}
+
+$("#review-confirm").addEventListener("change", (event) => {
+  const hasContent = EDITABLE_FIELDS.some((field) => report.fields[field].trim());
+  report.reviewed = event.currentTarget.checked && hasContent;
+  event.currentTarget.checked = report.reviewed;
+  refreshMeta();
+});
+
+// --- Exports (run only from the review screen buttons) ---
+
+$("#copy-report").addEventListener("click", async () => {
+  const status = $("#copy-status");
+  try {
+    await navigator.clipboard.writeText(report.toMarkdown());
+    status.textContent = "Reviewed report copied to clipboard.";
+  } catch {
+    status.textContent = "Clipboard is unavailable. Use Export .md instead.";
+  }
+  status.classList.add("visible");
+});
+
+$("#download-report").addEventListener("click", () => {
+  downloadBlob("catch-the-bug-report.md", report.toMarkdown(), "text/markdown;charset=utf-8");
+});
+
+$("#download-json").addEventListener("click", () => {
+  downloadBlob("catch-the-bug-report.json", JSON.stringify(report.toJSON(), null, 2), "application/json;charset=utf-8");
+});
+
+// The page object the agents and site.js share.
+export class App {
+  static page = report;
+}
+
+// Boot: paint initial state and reflect agent-driven draft changes.
+renderTotals();
+refresh();
+report.onChange(refresh);

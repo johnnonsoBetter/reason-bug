@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <meta name="description" content="Reproduce a seeded checkout bug, capture safe evidence, and build a clear report with browser agents.">
+    <title>Catch the Bug — evidence-first bug reports</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body class="bg-canvas font-sans text-ink antialiased">
+
+    <header class="sticky top-0 z-20 border-b border-line bg-surface">
+      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
+        <a class="flex items-center gap-2.5 text-base font-bold" href="#top" aria-label="Catch the Bug home">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-primary font-mono text-xs font-bold text-[#eaf5e6]">cb</span>
+          <span>catch<span class="font-normal text-muted">the bug</span></span>
+        </a>
+        <div class="hidden items-center gap-2 text-sm text-muted sm:flex">
+          <span class="inline-block h-2 w-2 rounded-full bg-accent"></span> Demo environment <span class="text-line-strong">·</span> build 1.0.0
+        </div>
+        <a class="text-sm font-medium text-primary hover:text-primary-hover" href="#assistant">Agent workspace</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="mx-auto grid max-w-5xl items-center gap-10 px-6 py-16 md:grid-cols-[minmax(0,1fr)_300px]">
+        <div>
+          <div class="mb-4 text-sm font-semibold text-accent">A browser-run bug report demo</div>
+          <h1 class="mb-4 text-[clamp(32px,5vw,46px)] font-bold leading-[1.1] tracking-tight">Make the bug<br>easy to <em class="not-italic text-accent">believe.</em></h1>
+          <p class="max-w-[56ch] text-[17px] leading-relaxed text-[#3f4a42]">Reproduce one seeded issue, capture a small timestamped trace, and turn it into a report a developer can actually fix.</p>
+          <div class="mt-5 flex items-center gap-2 text-sm text-muted">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" class="shrink-0 text-accent"><path d="M8 2l1.4 4.6L14 8l-4.6 1.4L8 14l-1.4-4.6L2 8l4.6-1.4z" fill="currentColor"/></svg>
+            <span>Evidence stays in this tab until you choose to export it.</span>
+          </div>
+        </div>
+        <aside class="flex flex-col rounded-xl border border-line bg-surface p-6 shadow-sm">
+          <span class="text-xs font-semibold text-accent">The exercise</span>
+          <strong class="mt-3 block text-lg leading-snug">Promo discount<br>adds shipping twice</strong>
+          <span class="mt-2 block text-sm leading-relaxed text-muted">A deterministic, silent checkout defect. No account or real payment required.</span>
+          <a href="#demo" class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-hover">Go to the demo
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </aside>
+      </section>
+
+      <section class="mx-auto max-w-5xl px-6 py-10" id="demo" aria-labelledby="workbench-heading">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <div><div class="text-sm font-semibold text-accent">Step 1 · Reproduce</div><h2 id="workbench-heading" class="text-2xl font-bold">Staging shop</h2></div>
+          <div class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-sm text-muted"><span class="inline-block h-1.5 w-1.5 rounded-full bg-accent"></span> Staging · 1.0.0</div>
+        </div>
+        <div class="grid items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_360px]">
+          <article class="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-6 shadow-sm">
+            <div class="mb-2 flex items-baseline justify-between"><h3 class="text-lg font-semibold">Everyday carry</h3><span class="text-sm text-muted"><span id="item-count">2</span> items</span></div>
+            <div class="flex items-center gap-3.5 border-b border-line py-3.5"><div class="grid h-12 w-11 shrink-0 place-items-center rounded-lg bg-[#efe7d8] font-mono text-xs text-[#4a554d]">01</div><div class="flex min-w-0 flex-1 flex-col"><strong class="text-sm font-semibold">Field notebook</strong><span class="text-[13px] text-muted">Stone · A5 / 2 pcs</span></div><strong class="font-mono text-[13px] font-medium">$24.00</strong></div>
+            <div class="flex items-center gap-3.5 py-3.5"><div class="grid h-12 w-11 shrink-0 place-items-center rounded-lg bg-[#1f2c24] font-mono text-xs text-[#c9d6c8]">02</div><div class="flex min-w-0 flex-1 flex-col"><strong class="text-sm font-semibold">Utility pen</strong><span class="text-[13px] text-muted">Graphite · 1 pc</span></div><strong class="font-mono text-[13px] font-medium">$18.00</strong></div>
+            <div class="mt-5">
+              <label for="promo-code" class="mb-1.5 block text-sm font-medium text-muted">Promo code</label>
+              <div class="flex h-11 overflow-hidden rounded-lg border border-line-strong transition-colors focus-within:border-accent">
+                <input id="promo-code" autocomplete="off" spellcheck="false" value="SAVE10" aria-label="Promo code" class="min-w-0 flex-1 bg-[#fafbf9] px-3 font-mono text-sm text-ink outline-none">
+                <button id="apply-promo" type="button" class="shrink-0 bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover">Apply code</button>
+              </div>
+              <p id="promo-status" class="mt-2 text-sm text-muted">Code entered · apply to reveal the discount</p>
+            </div>
+            <div class="mt-4 border-t border-line pt-2">
+              <div class="flex justify-between py-1.5 text-sm text-[#3f4a42]"><span>Subtotal</span><span id="subtotal" class="font-mono text-[13px] text-ink">$42.00</span></div>
+              <div class="flex justify-between py-1.5 text-sm text-accent"><span>Discount · SAVE10</span><span id="discount" class="font-mono text-[13px]">−$0.00</span></div>
+              <div class="flex justify-between py-1.5 text-sm text-[#3f4a42]"><span>Shipping</span><span id="shipping" class="font-mono text-[13px] text-ink">$6.00</span></div>
+              <div class="mt-1.5 flex justify-between border-t border-line pt-3.5 text-sm font-semibold"><strong class="text-base">Total</strong><strong id="total" class="font-mono text-base font-bold">$48.00</strong></div>
+            </div>
+            <button class="mt-auto flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary-hover" id="checkout" type="button">Continue to checkout
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="mt-3 flex items-center gap-1.5 text-sm text-muted">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="shrink-0"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.4V11M8 5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>Demo only — checkout is intentionally unavailable and no payment information is collected.</span>
+            </p>
+          </article>
+
+          <aside class="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-6 shadow-sm" aria-labelledby="capture-heading">
+            <div class="mb-3 flex items-start justify-between gap-3"><h3 id="capture-heading" class="text-lg font-semibold">Evidence capture</h3><span id="capture-state" class="rounded-full border border-line px-2.5 py-1 font-mono text-xs text-muted">Ready</span></div>
+            <p class="mb-4 text-sm text-muted">Capture starts only when you ask. We record a fixed set of UI events from this demo app.</p>
+            <button id="capture-toggle" class="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line-strong bg-[#fbfcfa] text-sm font-semibold text-primary hover:border-accent" type="button"><span class="record-icon h-2.5 w-2.5 rounded-full bg-accent"></span><span id="capture-button-label">Start capture</span></button>
+            <div class="mt-4 grid grid-cols-[1fr_1fr_1.4fr] border-y border-line py-3">
+              <div class="flex flex-col gap-1"><span class="text-xs text-muted">Events</span><strong id="event-count" class="font-mono text-sm font-medium">0</strong></div>
+              <div class="flex flex-col gap-1 border-l border-line pl-3"><span class="text-xs text-muted">Session</span><strong id="session-clock" class="font-mono text-sm font-medium">—</strong></div>
+              <div class="flex flex-col gap-1 border-l border-line pl-3"><span class="text-xs text-muted">Storage</span><strong class="font-mono text-sm font-medium">In memory</strong></div>
+            </div>
+            <div class="mb-1 mt-4 flex justify-between text-xs text-muted"><span>Recent events</span><span>Safe trace</span></div>
+            <ol id="event-list" class="m-0 min-h-24 list-none p-0"><li class="empty-event border-0 pt-4 text-sm text-muted">Start a capture, then apply the code.</li></ol>
+            <div class="mt-4 flex items-start gap-2 rounded-lg bg-[#f2f5ef] p-3 text-sm text-muted">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="mt-0.5 shrink-0 text-accent"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span>Input values are masked at capture time. Nothing is uploaded automatically.</span>
+            </div>
+            <button id="report-bug" class="mt-auto flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-white hover:bg-primary-hover" type="button">Report this bug
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="mx-auto max-w-5xl px-6 py-10" id="assistant" aria-labelledby="assistant-heading">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <div><div class="text-sm font-semibold text-accent">Step 2 · Report</div><h2 id="assistant-heading" class="text-2xl font-bold">Build the report</h2></div>
+          <div class="flex items-center gap-2 text-sm text-muted"><span class="agents-stack flex"><i class="grid h-5.5 w-5.5 place-items-center rounded-full bg-[#dbead1] font-mono text-[11px] font-semibold not-italic text-primary">R</i><i class="-ml-1.5 grid h-5.5 w-5.5 place-items-center rounded-full bg-[#eae4d6] font-mono text-[11px] font-semibold not-italic text-[#6f5f3f]">E</i></span> Two focused agents · one reviewed report</div>
+        </div>
+        <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div class="min-w-0 rounded-xl border border-line bg-surface p-5 pb-0 shadow-sm">
+            <div class="flex items-center gap-2.5 pb-3">
+              <div class="grid h-8.5 w-8.5 shrink-0 place-items-center rounded-lg bg-[#eaf2e3] text-accent"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2l1.4 4.6L14 8l-4.6 1.4L8 14l-1.4-4.6L2 8l4.6-1.4z" fill="currentColor"/></svg></div>
+              <div class="flex min-w-0 flex-1 flex-col"><strong class="text-sm font-semibold">Report assistant</strong><span class="text-[13px] text-muted">Asks only what the trace can't tell us.</span></div>
+              <span class="font-mono text-xs text-muted"><i class="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-accent"></i>Ready</span>
+            </div>
+            <p id="assistant-status" class="mb-2.5 text-sm text-muted" role="status">Connecting the browser runtime… You can still use the demo and report editor if it does not load.</p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div data-ns-slot="agents"></div>
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="settings"></div>
+            </div>
+            <div class="flex justify-between border-t border-line py-3 text-xs text-muted"><span>Your model · your key</span><span>Browser-run, tab-scoped</span></div>
+          </div>
+
+          <div class="min-w-0 rounded-xl border border-line bg-surface p-6 shadow-sm">
+            <div class="mb-5 flex items-center justify-between">
+              <div class="flex items-center gap-2"><h3 class="text-sm font-semibold">Draft report</h3><span id="draft-status" class="rounded-full border border-line px-2.5 py-1 font-mono text-xs text-muted">Not started</span></div>
+              <span class="text-xs text-muted">Bug 001</span>
+            </div>
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-title">Title</label><input id="report-title" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="A concise, observable summary">
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-summary">Summary</label><textarea id="report-summary" class="w-full resize-y rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" rows="2" placeholder="One paragraph: what happened, in plain language."></textarea>
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-expected">Expected behavior</label><textarea id="report-expected" class="w-full resize-y rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" rows="2" placeholder="What should happen instead?"></textarea>
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-actual">Actual behavior</label><textarea id="report-actual" class="w-full resize-y rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" rows="2" placeholder="What happened? Agent drafts can be edited here."></textarea>
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-steps">Reproduction steps</label><textarea id="report-steps" class="w-full resize-y rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" rows="3" placeholder="One step per line"></textarea>
+
+            <div class="grid grid-cols-2 gap-x-3.5">
+              <div><label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-intent">Intent</label><input id="report-intent" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="What were you trying to do?"></div>
+              <div><label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-frequency">Frequency</label><input id="report-frequency" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="Every time? Once?"></div>
+              <div><label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-regression">Regression</label><input id="report-regression" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="Did this work before?"></div>
+              <div><label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-impact">Impact</label><input id="report-impact" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="Could you still finish?"></div>
+              <div><label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-condition">Condition</label><input id="report-condition" class="w-full rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" placeholder="Any precondition?"></div>
+            </div>
+
+            <label class="mb-1.5 mt-4 block text-sm font-medium text-[#3f4a42]" for="report-suspectedArea">Suspected area <span class="font-normal text-muted">(hypothesis, not a root cause)</span></label><textarea id="report-suspectedArea" class="w-full resize-y rounded-lg border border-line-strong bg-[#fafbf9] px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white" rows="2" placeholder="A likely area, clearly marked as a hypothesis"></textarea>
+
+            <div class="mt-4 rounded-lg border border-line bg-[#f8faf7] p-3">
+              <div class="flex items-center justify-between"><span class="text-sm font-medium text-[#3f4a42]">Captured evidence</span><span id="evidence-count" class="font-mono text-xs text-accent">0 events</span></div>
+              <div id="evidence-summary" class="mt-2 max-h-28 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#4a554d]">No trace attached yet. Start capture and reproduce the seeded bug.</div>
+            </div>
+
+            <div id="masked-note" hidden class="mt-3 flex items-start gap-2 rounded-lg bg-[#f0f7ec] p-3 text-sm text-accent">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="mt-0.5 shrink-0"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span id="masked-note-text"></span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3.5 rounded-lg border border-line p-3 text-sm text-muted" aria-label="Report strength">
+              <span class="font-semibold text-[#3f4a42]">Report strength</span>
+              <span>Steps <strong id="strength-steps" class="ml-1 font-semibold text-[#a2aaa4]">—</strong></span>
+              <span>Expected <strong id="strength-expected" class="ml-1 font-semibold text-[#a2aaa4]">—</strong></span>
+              <span>Impact <strong id="strength-impact" class="ml-1 font-semibold text-[#a2aaa4]">—</strong></span>
+            </div>
+
+            <p class="mt-3 flex items-start gap-2 rounded-lg bg-[#f2f5ef] p-3 text-sm text-muted"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" class="mt-0.5 shrink-0 text-accent"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.4V11M8 5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Your messages and the data the agents read are sent to your chosen LLM provider.</span></p>
+
+            <label class="mt-4 flex cursor-pointer items-center gap-2 text-sm text-[#3f4a42]"><input id="review-confirm" type="checkbox" class="h-4 w-4 accent-primary"><span>I reviewed this report and its evidence.</span></label>
+            <div class="mt-4 flex gap-2"><button id="copy-report" class="h-11 rounded-lg border border-line-strong bg-white px-3.5 text-sm font-medium text-primary hover:border-accent disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled>Copy Markdown</button><button id="download-report" class="h-11 flex-1 rounded-lg bg-primary px-3.5 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled>Export .md</button><button id="download-json" class="h-11 rounded-lg border border-line-strong bg-white px-3.5 text-sm font-medium text-primary hover:border-accent disabled:cursor-not-allowed disabled:opacity-45" type="button" disabled>Export .json</button></div>
+            <p class="mt-2.5 text-sm text-muted">Export is available after review. Nothing is sent to a peer automatically.</p>
+            <div id="copy-status" class="copy-status mt-2.5 text-sm text-accent" role="status"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mx-auto flex max-w-5xl items-center gap-3 border-t border-line px-6 py-6">
+        <span class="font-mono text-xs font-semibold text-accent">CB/</span>
+        <p class="flex-1 text-sm text-muted">Clear evidence gets the fix closer.</p>
+        <span class="text-xs text-muted">Catch the Bug · browser demo</span>
+      </section>
+    </main>
+  </body>
+</html>

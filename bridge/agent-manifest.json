@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "catch_the_bug"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
