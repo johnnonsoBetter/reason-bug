@@ -181,3 +181,72 @@ body > dialog button { margin-right: 8px; }
 .qa-export-secondary:disabled{color:#9aa39b;cursor:not-allowed}
 .qa-export-note{margin-top:8px;color:#748076;font-size:10px;line-height:1.4}
 @media(max-width:600px){.qa-draft-body{padding:14px}.qa-review-footer{padding:11px 14px 13px}.qa-export-actions{gap:5px}.qa-export-actions button{padding:0 8px;font-size:10px}.qa-review-confirm{font-size:11px}}
+
+/* Tooling workspace polish. Keep the runtime functional, but give its mounted surfaces one visual system. */
+.qa-drawer{width:min(680px,100vw);background:#f8faf7}
+.qa-drawer.is-expanded{width:min(860px,100vw)}
+.qa-drawer-header{min-height:58px;height:auto;gap:12px;padding:8px 14px 8px 18px}
+.qa-issue{min-width:0;flex:1 1 auto;gap:8px;font-size:12px}
+.qa-issue #drawer-status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qa-header-actions{flex:0 0 auto;gap:4px}
+.qa-icon-button{display:grid;place-items:center;width:36px;height:36px}
+.qa-icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qa-drawer-capture{min-height:36px;padding:0 11px;font-size:11px}
+.qa-tabs{padding:0 18px}
+.qa-tab{min-height:48px;font-size:13px}
+.qa-tab.is-active::after{right:18px;left:18px;height:3px}
+.qa-panel-stack>#report-chat-panel{padding:16px 18px 0}
+.qa-panel-stack>#report-chat-panel>div:first-child{padding:0 2px 14px}
+.qa-panel-stack>#report-chat-panel [data-ns-slot=chat]{min-height:0}
+#agent-app{display:flex;flex:1;min-height:0;flex-direction:column}
+#agent-app [data-ns-slot=chat]{display:flex;flex:1;min-height:0;flex-direction:column}
+#agent-app .ns-chat{flex:1;min-height:0;border-color:#d9e2d8;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(31,77,51,.04)}
+#agent-app .ns-msgs{min-height:0;padding:16px;gap:12px}
+#agent-app .ns-msg{font-size:15px;line-height:1.5}
+#agent-app .ns-msg.bot{max-width:min(92%,640px);padding:14px 16px;border-radius:14px}
+#agent-app .ns-action-status{flex:none!important;max-height:none!important;margin:12px 12px 0!important;overflow:visible!important;border:1px solid #dce6d9;border-radius:10px;background:#f7faf5;color:#425347;font-size:12px}
+#agent-app .ns-action-status summary{padding:10px 12px;color:#2f6242;font-weight:650;cursor:pointer;list-style:none}
+#agent-app .ns-action-status summary::-webkit-details-marker{display:none}
+#agent-app .ns-action-status summary::before{content:"＋";display:inline-block;width:18px;color:#4e9a62}
+#agent-app .ns-action-status[open] summary::before{content:"−"}
+#agent-app .ns-action-status p{margin:0;padding:0 12px 10px;color:#66756b;font-size:11px;line-height:1.45}
+#agent-app .ns-action-status .ns-action-list{margin:0;padding:9px 12px 11px;border-top:1px solid #e5ede2;color:#718077;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#agent-app .ns-inputbar{flex:none;min-height:72px;padding:12px;border-top:1px solid #e6ebe3;background:#fbfcfa}
+#agent-app .ns-inputbar input{min-height:48px;padding:11px 58px 11px 14px;border-color:#cbd8cb;border-radius:11px;font-size:15px;box-shadow:none}
+#agent-app .ns-inputbar input:focus{border-color:#5f9b6d;outline:3px solid #e8f2e8}
+#agent-app .ns-inputbar #ns-send{top:18px;right:18px;width:38px;height:38px;border-radius:10px}
+#agent-app .ns-inputbar #ns-newchat{display:none}
+.qa-chat-meta{padding:10px 2px 12px;font-size:11px}
+.qa-draft-body{padding:20px 22px 24px}
+.qa-draft-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:2px 0 20px}
+.qa-draft-kicker{display:block;margin-bottom:4px;color:#39734b;font:600 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.qa-draft-intro h3{color:#26372b;font-size:18px;font-weight:700;line-height:1.25}
+.qa-draft-intro p{max-width:46ch;margin-top:5px;color:#718077;font-size:12px;line-height:1.45}
+.qa-draft-state{flex:none;padding:5px 9px;border:1px solid #d8e6d6;border-radius:999px;background:#f1f7ef;color:#39734b;font-size:10px;font-weight:650}
+.qa-draft-section>h3{color:#526257;font-size:12px;letter-spacing:.02em;text-transform:none}
+.qa-draft-section>label,.qa-draft-grid label{margin:14px 0 6px;font-size:13px}
+.qa-draft-input{min-height:44px;padding:10px 12px;border-radius:9px;font-size:14px}
+.qa-draft-textarea{min-height:92px}
+.qa-steps-input{min-height:108px;font-size:13px}
+.qa-review-footer{padding:14px 22px 16px;background:#fbfcfa}
+.qa-review-confirm{min-height:24px;font-size:13px}
+.qa-review-confirm input{width:18px;height:18px}
+.qa-review-confirm strong{font-size:10px}
+.qa-export-actions{gap:8px;margin-top:12px}
+.qa-export-actions button{min-height:40px;border-radius:9px;padding:0 12px;font-size:12px}
+.qa-export-primary:disabled{color:#728077;background:#eef2ed}
+.qa-export-note{font-size:11px}
+.qa-trace-panel{padding:20px 22px}
+.qa-trace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.qa-trace-heading span{color:#26372b;font-size:18px;font-weight:700}
+.qa-trace-heading p{margin-top:5px;color:#718077;font-size:12px;line-height:1.45}
+.qa-trace-heading strong{flex:none;color:#39734b;font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.qa-trace-filters{margin:20px 0 10px}
+.qa-trace-filters button{min-height:34px;background:#fff}
+.qa-event-list{padding:4px 0}
+.qa-event-list li{padding:12px 0}
+.qa-event-list .empty-event{padding-top:18px;color:#718077}
+.qa-tab:focus-visible,.qa-icon-button:focus-visible,.qa-drawer-capture:focus-visible,#drawer-newchat-slot #ns-newchat:focus-visible,.qa-draft-input:focus-visible,.qa-trace-filters button:focus-visible{outline:3px solid #d4ead4;outline-offset:2px}
+@media(max-width:600px){.qa-drawer.is-expanded{width:100vw}.qa-drawer-header{padding-left:14px}.qa-tabs{padding:0 10px}.qa-tab.is-active::after{right:10px;left:10px}.qa-panel-stack>#report-chat-panel{padding:14px 14px 0}.qa-draft-body{padding:16px 14px 20px}.qa-review-footer{padding:12px 14px 14px}.qa-trace-panel{padding:16px 14px}.qa-draft-intro h3,.qa-trace-heading span{font-size:16px}.qa-draft-intro p{font-size:11px}.qa-chat-ready{display:none}}
+@media(max-width:420px){.qa-issue{gap:6px;font-size:11px}.qa-bug-badge{padding-inline:6px}.qa-header-actions{gap:1px}.qa-drawer-capture{max-width:108px;padding-inline:8px}.qa-icon-button{width:32px;height:32px}.qa-draft-state{display:none}.qa-export-actions button{padding-inline:8px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.qa-pill,.qa-drawer{transition:none}.qa-pill-dot{animation:none}}

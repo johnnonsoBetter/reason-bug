@@ -84,10 +84,10 @@ function setStrength(id, ok) {
 
 function syncFields() {
   for (const field of EDITABLE_FIELDS) {
-    const el = document.querySelector("[id='report-" + field + "']");
+    const el = $(`#report-${field}`);
     if (!el || document.activeElement === el) continue;
     const value = report.fields[field];
-    if (el instanceof HTMLSelectElement) {
+    if (el.tagName?.toUpperCase() === "SELECT") {
       el.querySelector("option[data-custom-value]")?.remove();
       if (value && ![...el.options].some((option) => option.value === value)) {
         const custom = document.createElement("option");
@@ -118,7 +118,7 @@ function refreshMeta() {
 function renderDrawerTrace() {
   const list = $("#drawer-event-list");
   if (!list) return;
-  const filter = document.querySelector("[data-trace-filter].is-active")?.dataset.traceFilter || "All";
+  const filter = activeTraceFilter;
   const events = recorder.getTimeline(30);
   const matches = events.filter((entry) => {
     if (filter === "All") return true;
@@ -255,6 +255,10 @@ $("#checkout").addEventListener("click", () => {
 // --- Persistent report inspector ---
 const drawer = $("#assistant");
 const backdrop = $("#qa-backdrop");
+const drawerTabs = ["chat", "draft", "trace"].map((tab) => $(`#drawer-tab-${tab}`));
+const drawerPanels = ["chat", "draft", "trace"].map((tab) => $(`#report-${tab}-panel`));
+const traceFilterButtons = ["all", "clicks", "network", "state"].map((filter) => $(`#trace-filter-${filter}`));
+let activeTraceFilter = "All";
 function openDrawer(tab = "chat") {
   drawer.classList.add("is-open");
   $("#qa-pill").classList.add("drawer-open");
@@ -275,12 +279,12 @@ function closeDrawer() {
   $("#drawer-settings-toggle").setAttribute("aria-expanded", "false");
 }
 function selectDrawerTab(tab) {
-  document.querySelectorAll("[data-qa-tab]").forEach((button) => {
+  drawerTabs.forEach((button) => {
     const active = button.dataset.qaTab === tab;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
   });
-  document.querySelectorAll(".qa-panel[role=tabpanel]").forEach((panel) => {
+  drawerPanels.forEach((panel) => {
     const active = panel.id === `report-${tab}-panel`;
     panel.hidden = !active;
     panel.classList.toggle("is-active", active);
@@ -297,29 +301,32 @@ $("#pill-inspector").addEventListener("click", () => {
 });
 $("#drawer-close").addEventListener("click", closeDrawer);
 backdrop.addEventListener("click", closeDrawer);
-document.querySelectorAll("[data-qa-tab]").forEach((button) => button.addEventListener("click", () => selectDrawerTab(button.dataset.qaTab)));
+drawerTabs.forEach((button) => button.addEventListener("click", () => selectDrawerTab(button.dataset.qaTab)));
 $("#drawer-settings-toggle").addEventListener("click", (event) => {
   const popover = $("#drawer-settings"); popover.hidden = !popover.hidden;
   event.currentTarget.setAttribute("aria-expanded", String(!popover.hidden));
 });
 $("#drawer-expand").addEventListener("click", () => drawer.classList.toggle("is-expanded"));
-document.querySelectorAll("[data-trace-filter]").forEach((button) => button.addEventListener("click", () => {
-  document.querySelectorAll("[data-trace-filter]").forEach((item) => item.classList.toggle("is-active", item === button));
+traceFilterButtons.forEach((button) => button.addEventListener("click", () => {
+  activeTraceFilter = button.dataset.traceFilter;
+  traceFilterButtons.forEach((item) => item.classList.toggle("is-active", item === button));
   renderDrawerTrace();
 }));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer(); });
 
-const newChatObserver = new MutationObserver(() => {
-  const newChat = $("#ns-newchat");
-  const slot = $("#drawer-newchat-slot");
-  if (newChat && slot && newChat.parentElement !== slot) {
-    newChat.textContent = "New chat";
-    newChat.setAttribute("aria-label", "Start a new chat");
-    slot.append(newChat);
-    newChatObserver.disconnect();
-  }
-});
-newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
+if (typeof MutationObserver !== "undefined") {
+  const newChatObserver = new MutationObserver(() => {
+    const newChat = $("#ns-newchat");
+    const slot = $("#drawer-newchat-slot");
+    if (newChat && slot && newChat.parentElement !== slot) {
+      newChat.textContent = "New chat";
+      newChat.setAttribute("aria-label", "Start a new chat");
+      slot.append(newChat);
+      newChatObserver.disconnect();
+    }
+  });
+  newChatObserver.observe($("#agent-app"), { childList: true, subtree: true });
+}
 
 // --- Report editor ---
 
@@ -334,7 +341,7 @@ for (const field of EDITABLE_FIELDS) {
     $("#review-confirm").checked = false;
     refreshMeta();
   };
-  el.addEventListener(el instanceof HTMLSelectElement ? "change" : "input", updateField);
+  el.addEventListener(el.tagName?.toUpperCase() === "SELECT" ? "change" : "input", updateField);
 }
 
 $("#review-confirm").addEventListener("change", (event) => {
